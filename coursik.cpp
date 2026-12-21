@@ -1,9 +1,11 @@
 #include <iostream>
+#include <fstream>
 #include <vector>
 #include <algorithm>
 #include <cstdlib>
 #include <iomanip>
 #include <chrono>
+
 using namespace std;
 using namespace chrono;
 
@@ -93,6 +95,12 @@ int main()
     srand(2026);
     int sizes[] = { 100, 200, 500, 1000, 2000, 5000 };
     const int tests = 100;
+
+    ofstream csv("results.csv", ios::app | ios::ate);
+    if (csv.tellp() == 0)
+        csv << "vertices;dfs_us;bfs_us\n";
+    csv << fixed << setprecision(3);
+
     cout << fixed << setprecision(3);
     cout << left << setw(12) << "Vertices"
         << setw(15) << "DFS (us)"
@@ -125,6 +133,8 @@ int main()
                 return 1;
             }
         }
+        csv << n << ';' << sumDFS / tests << ';'
+            << sumBFS / tests << '\n';
         cout << setw(12) << n
             << setw(15) << sumDFS / tests
             << setw(15) << sumBFS / tests << '\n';
