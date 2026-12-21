@@ -59,7 +59,7 @@ vector<int> path(const vector<int>& parent, int t)
     return p;
 }
 
-vector<vector<int>> generate(int n, vector<vector<int>>& used)
+vector<vector<int>> generate(int n, vector<vector<int>>& used, int mode)
 {
     while (true)
     {
@@ -72,7 +72,7 @@ vector<vector<int>> generate(int n, vector<vector<int>>& used)
             g[j].push_back(i);
             edges.push_back(j * n + i);
         }
-        while (int(edges.size()) < 3 * n)
+        while (mode == 1 && int(edges.size()) < 3 * n)
         {
             int a = rand() % n, b = rand() % n;
             if (a == b || find(g[a].begin(), g[a].end(), b) != g[a].end())
@@ -92,11 +92,15 @@ vector<vector<int>> generate(int n, vector<vector<int>>& used)
 
 int main()
 {
+    int mode;
+    cout << "1. Graphs (3n edges)\n2. Trees (n - 1 edges)\nMode: ";
+    if (!(cin >> mode) || (mode != 1 && mode != 2)) return 1;
+
     srand(2026);
     int sizes[] = { 100, 200, 500, 1000, 2000, 5000 };
     const int tests = 100;
 
-    ofstream csv("results.csv", ios::app | ios::ate);
+    ofstream csv(mode == 1 ? "results.csv" : "results_trees.csv", ios::app | ios::ate);
     if (csv.tellp() == 0)
         csv << "vertices;dfs_us;bfs_us\n";
     csv << fixed << setprecision(3);
@@ -111,7 +115,7 @@ int main()
         double sumDFS = 0, sumBFS = 0;
         for (int k = 0; k < tests; k++)
         {
-            vector<vector<int>> g = generate(n, used);
+            vector<vector<int>> g = generate(n, used, mode);
             int s = rand() % n, t = rand() % n;
             while (s == t) t = rand() % n;
             vector<int> pDFS(n, -1), pBFS(n, -1), q(n);
